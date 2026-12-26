@@ -1,0 +1,6 @@
+node_modules
+qa-out/
+# CC BY-SA sample photos and OpenStreetMap extracts: fetched locally, never committed (photos/README.md)
+photos/*.webp
+photos/.fetched
+city-map/data/

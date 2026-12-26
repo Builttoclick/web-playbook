@@ -10,11 +10,15 @@ because breaking it cost us a site, a client conversation or an afternoon.
 
 **Take any of it.** No attribution needed. See [LICENSE](LICENSE).
 
-> **Version 2 · October 2026.** The first version (August 2026) was one long essay plus a short
-> checklist. Since then we delivered more sites, wrote a real build procedure with gates, built one
-> toolkit that audits and deploys every site, catalogued page structures so no two clients get the
-> same skeleton, and started a premium tier with animated effects that still score 90+ on mobile.
-> All of it is in here now.
+> **Version 3, December 2026.** Everything we learned about 3D websites, scroll and video websites and
+> premium effects since October: how a site gets a concept instead of a template, the 3D stack we
+> measured, the scroll and video techniques, seven working scenes with their kit and test scripts, and
+> the tools that keep a page from reading AI-made. Docs 17 to 21 and [`code/scenes/`](code/scenes/)
+> are new; see [What changed in version 3](#what-changed-in-version-3-december-2026).
+>
+> Version 2 (October 2026) added the build procedure with gates, one toolkit that audits and deploys
+> every site, the page structures library and the premium-effects tier. Version 1 (August 2026) was
+> one long essay plus a short checklist.
 
 ---
 
@@ -22,7 +26,7 @@ because breaking it cost us a site, a client conversation or an afternoon.
 
 | You want to... | Open |
 |---|---|
-| Know what "done" means before a site goes live | [`CHECKLIST.md`](CHECKLIST.md), the definition of done, 113 items plus the premium-effects block |
+| Know what "done" means before a site goes live | [`CHECKLIST.md`](CHECKLIST.md), the definition of done, 113 items plus the premium-effects and 3D blocks |
 | See the whole process, from lead to monthly report | [`docs/01-process.md`](docs/01-process.md) |
 | Decide what a page is FOR before designing it | [`docs/02-strategy.md`](docs/02-strategy.md) |
 | Pick a page structure that is not a template | [`docs/03-structure.md`](docs/03-structure.md) |
@@ -39,6 +43,11 @@ because breaking it cost us a site, a client conversation or an afternoon.
 | Build a store that closes orders on WhatsApp | [`docs/14-stores.md`](docs/14-stores.md) |
 | Avoid the mistakes that cost us the most | [`docs/15-mistakes.md`](docs/15-mistakes.md) |
 | Know what we use and what it costs | [`docs/16-tools.md`](docs/16-tools.md) |
+| Give a site a concept so it stops being flat | [`docs/17-concept-and-creative-direction.md`](docs/17-concept-and-creative-direction.md) |
+| Build a 3D website that is fast, sharp on phones and indexable | [`docs/18-3d-websites.md`](docs/18-3d-websites.md) |
+| Build a scroll or video website (sticky stages, pins, frame scrubs, photoreal video) | [`docs/19-scroll-and-video-websites.md`](docs/19-scroll-and-video-websites.md) |
+| Start from a tested scene instead of a blank file | [`docs/20-scene-recipes.md`](docs/20-scene-recipes.md) and [`code/scenes/`](code/scenes/) |
+| Keep a page from reading AI-made (skills, gates, motion layers, fonts) | [`docs/21-references-and-anti-slop.md`](docs/21-references-and-anti-slop.md) |
 
 ---
 
@@ -47,10 +56,18 @@ because breaking it cost us a site, a client conversation or an afternoon.
 ```
 README.md          this file: the map and the short version
 CHECKLIST.md       the definition of done for a client site (stage by stage, with gates)
-docs/              the reasoning, one topic per file, 16 files
+docs/              the reasoning, one topic per file, 21 files
 templates/         the deploy files every new site starts from (Cloudflare Worker, headers, robots, constants)
 code/islands/      the build and loader we use to run React Bits components as small Preact islands
+code/scenes/       seven 3D, depth and scroll scenes on one small kit, with the test scripts (Google gate, frames, fps)
 ```
+
+**See it live:**
+
+- [btc-recetas.pages.dev](https://btc-recetas.pages.dev/): our lab, six made-up companies, six spatial models, each
+  measured (in Spanish, kept out of search on purpose). `code/scenes/` is the cleaned-up version of it.
+- [Our logo design page](https://builttoclick.com/servicios/diseno-de-logos/): a scale journey in three.js on a live
+  page, from a six-metre sign down to a four-millimetre favicon.
 
 ---
 
@@ -77,6 +94,34 @@ code/islands/      the build and loader we use to run React Bits components as s
 - **Premium sites get real effects without losing speed.** Our HTML stays the page; each animated
   effect is an island that paints a static poster first (its exact first frame), then hydrates.
   Measured: CLS 0, 60 fps, poster vs live 0 px.
+- **Paid sites start from a concept, never from a template.** The client's world, references we can
+  actually see, three concepts from three different spatial models, and one signature moment (3D,
+  depth or scroll) prototyped before anything else is built.
+
+---
+
+## The short version for 3D, scroll and video: 12 rules
+
+1. **The 3D tells what the business does:** a process, a place or an object of theirs. Cover the logo;
+   if the scene could belong to another business, it is decoration. [Recipes](docs/20-scene-recipes.md)
+2. **One concept, one or two strong moments, restraint everywhere else.** [Concept](docs/17-concept-and-creative-direction.md)
+3. **The free stack is enough:** three.js, GSAP and Lenis, bundled and self-hosted. Nobody pays for an
+   engine; what it costs is weight and craft. [3D](docs/18-3d-websites.md)
+4. **Google's renderer has no graphics card** and a window about 12,000 px tall. Cap every screen-sized
+   length, start WebGL only on a real GPU, and run the gate before asking Google to index.
+5. **Every scene has a real still version:** the finished frame as an image with every line of text
+   readable over it. Reduced motion, a weak device and Google all get it. Nobody gets a blank box.
+6. **On phones the scene is the page.** No boxes over it, one thin status row, and never a pinned scroll
+   trip: the story becomes steps, a number or a slider.
+7. **Text stays in HTML,** never in a texture. Street names on a 3D map are HTML laid over the canvas.
+8. **One WebGL canvas per page.** Several moments are stations on it.
+9. **The page paints first:** poster in the HTML, the scene loads after `load` and only near its section,
+   and it stops off-screen.
+10. **Never scrub a video through `currentTime`.** Scrub a frame sequence picked by motion, with
+    in-betweens where a step is too big. [Scroll and video](docs/19-scroll-and-video-websites.md)
+11. **Photoreal "3D" is usually video,** and the best source for it is your own 3D scene, re-filmed.
+12. **Never brief a look as "luxury".** That word pulls the current AI default (cream, a serif, one gold
+    accent). Brief the client's material, the page's job and a named school. [Anti-slop](docs/21-references-and-anti-slop.md)
 
 ---
 
@@ -123,7 +168,31 @@ If you read nothing else.
 
 ---
 
-## What changed since version 1 (August 2026)
+## What changed in version 3 (December 2026)
+
+- **Concept and creative direction.** Why AI-built sites come out flat, what the most popular award
+  sites of 2026 actually do, the ten spatial models, the step-by-step procedure and the concept card.
+  [Concept](docs/17-concept-and-creative-direction.md)
+- **3D websites, end to end.** The stack with measured weights, where the 3D comes from (code, depth
+  maps, Gaussian splats, image to 3D), Google's GPU-less renderer, loading without hurting the page,
+  stations on one canvas, phones, sharpness on 3x screens, night scenes, real 3D with no WebGL, a
+  product that looks photographed, and how we test it. [3D](docs/18-3d-websites.md)
+- **Scroll and video websites.** The sticky stage, pins and split text, CSS scroll-driven animations
+  and view transitions, a frame scrub measured before and after the fix, video in steps, encoding,
+  the re-film method for photoreal video, Safari and iOS traps, and the testing tricks.
+  [Scroll and video](docs/19-scroll-and-video-websites.md)
+- **Seven working scenes** on one small kit that carries every rule above by default, with the
+  scripts that check them: frames at any scroll point, a real-scroll frame-rate walk, a 3x phone and
+  the Google gate. Made-up companies, CC0. [Recipes](docs/20-scene-recipes.md) and [`code/scenes/`](code/scenes/)
+- **References and anti-slop.** The skills, gates and motion layers we found, what each is good for,
+  what happened when we ran them on real pages, the font lists and the line to use instead of
+  "luxury". [Anti-slop](docs/21-references-and-anti-slop.md)
+- **A 3D block in the checklist:** 17 items, from the cover test to the Google gate.
+  [Checklist](CHECKLIST.md)
+
+---
+
+## What changed in version 2 (October 2026)
 
 - **A real procedure.** Ten phases with exit gates, from close to delivery, and a definition of done
   of 113 items that every paid site copies on day one and fills with evidence.
@@ -154,9 +223,10 @@ If you read nothing else.
   ("a furniture maker", "a used-truck dealer").
 - The full source of our internal toolkit. It is tied to our folders and accounts. Every check it
   runs is described in [QA](docs/12-qa.md) precisely enough to rebuild it, and the reusable pieces
-  are in [`templates/`](templates/) and [`code/islands/`](code/islands/).
-- Third-party courses and guides we learned from. We cite public sources where a number comes from
-  one.
+  are in [`templates/`](templates/), [`code/islands/`](code/islands/) and [`code/scenes/`](code/scenes/).
+- Third-party courses and guides we learned from, and other people's skills, rule files and
+  components (React Bits included). We link them and cite public sources where a number comes from
+  one; we never copy them in.
 
 ---
 
@@ -169,10 +239,11 @@ If you read nothing else.
 
 ## Sources
 
-Everything here came out of our own work log, June to October 2026: the field where we write down
-every non-obvious fix, the per-site checklists, and the audits of the sites we delivered. Where a
-number comes from public research (Google's documentation, Baymard, Nielsen Norman Group, caniuse,
-WebKit), the doc says so and links it.
+Everything here came out of our own work log, June to December 2026: the field where we write down
+every non-obvious fix, the per-site checklists, the audits of the sites we delivered, and the lab
+where we built and measured the 3D and scroll scenes. Where a number comes from public research
+(Google's documentation, Baymard, Nielsen Norman Group, caniuse, WebKit, the papers and repos cited in
+docs 18 to 21), the doc says so and links it.
 
 Corrections and disagreements are welcome in the issues.
 

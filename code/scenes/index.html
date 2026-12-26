@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scene recipes: 3D, depth and scroll</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="One trade, six different sites: six concepts with 3D, depth and scroll, built with free tools and one small kit.">
+<script>document.documentElement.classList.add('intro')</script>
+<!-- Sample only: in production, self-host the fonts (docs/07-performance.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="kit/base.css">
+<style>
+  :root { --bg: #f3f4f6; --ink: #111316; --soft: #565d65; --line: #d9dde2; --accent: #2346ff;
+    --text: 'Schibsted Grotesk', system-ui, sans-serif; }
+  /* the headline waits for its entrance; if the script never runs it shows after 2.5 s anyway */
+  @keyframes show { to { visibility: visible; } }
+  html.intro [data-stage="title"] { visibility: hidden; animation: show 0s 2.5s forwards; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+  .top { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0; font-weight: 700; font-size: .95rem; }
+  .top span { color: var(--soft); font-weight: 400; }
+  .cover { padding: clamp(48px, 12vh, 140px) 0 clamp(40px, 8vh, 96px); }
+  .cover h1 { font: 800 clamp(3rem, 8.4vw, 7.6rem)/.9 var(--text); letter-spacing: -.045em; max-width: 12ch; }
+  .cover p { margin-top: 26px; max-width: 52ch; color: var(--soft); font-size: clamp(1.05rem, 1.5vw, 1.25rem); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; padding-bottom: 96px; }
+  @media (max-width: 980px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .card { display: block; text-decoration: none; }
+  .card img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 3px; background: #dde1e5;
+    transition: transform .4s cubic-bezier(.23, 1, .32, 1); }
+  @media (hover: hover) { .card:hover img { transform: translateY(-4px); } }
+  .card h2 { margin-top: 16px; font: 700 1.45rem/1.1 var(--text); letter-spacing: -.02em; }
+  .card p { margin-top: 6px; color: var(--soft); font-size: 1rem; }
+  .card .weight { margin-top: 10px; font-size: .875rem; color: var(--ink); }
+  .card .verdict { font-size: .875rem; color: var(--ink); }
+  .card .verdict b { font-weight: 700; }
+  .method { min-height: var(--screen); display: grid; align-content: center; border-top: 1px solid var(--line); }
+  .method h2 { font: 800 clamp(2.2rem, 5vw, 4.2rem)/.95 var(--text); letter-spacing: -.035em; max-width: 14ch; }
+  .method ol { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 28px; max-width: 760px; }
+  .method li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 16px; align-items: baseline; }
+  .method li b { font: 800 2.4rem/1 var(--text); color: var(--accent); }
+  .method li span { font-size: clamp(1.1rem, 1.8vw, 1.45rem); line-height: 1.35; }
+  .method li em { display: block; font-style: normal; margin-top: 4px; color: var(--soft); font-size: 1rem; }
+  .foot { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--soft); font-size: .875rem; }
+  .foot p + p { margin-top: 8px; }
+  /* each thumbnail grows into its scene's stage on click (cross-document view transition, kit/base.css) */
+  .card:nth-child(1) img { view-transition-name: scene-building-rises; }
+  .card:nth-child(2) img { view-transition-name: scene-corridor; }
+  .card:nth-child(3) img { view-transition-name: scene-depth-photo; }
+  .card:nth-child(4) img { view-transition-name: scene-glass-mark; }
+  .card:nth-child(5) img { view-transition-name: scene-floor-plan; }
+  .card:nth-child(6) img { view-transition-name: scene-city-map; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">Scene recipes <span>web-playbook, version 3</span></header>
+  <section class="cover">
+    <h1 data-stage="title">One trade, six different sites</h1>
+    <p>Six made-up building firms. Each one gets its own concept, taken from its own world, and one moment people
+      remember after they close the tab. Free tools only, and every scene tested on a phone.</p>
+  </section>
+  <main class="cards">
+    <a class="card" href="building-rises/">
+      <img src="covers/building-rises.webp" width="960" height="600" alt="A building half built, with its crane">
+      <h2>Building rises</h2>
+      <p>The building goes up floor by floor with the scroll and ends lit at night.</p>
+      <p class="weight">Object model. three.js written as code, 140 KB.</p>
+      <p class="verdict"><b>Approved.</b> The one to copy: it tells the firm's own process.</p>
+    </a>
+    <a class="card" href="corridor/">
+      <img src="covers/corridor.webp" width="960" height="600" alt="Site photos hanging in depth along a corridor">
+      <h2>Site corridor</h2>
+      <p>A corridor of real site photos that you walk forward through.</p>
+      <p class="weight">Place model. CSS 3D, 6 KB.</p>
+      <p class="verdict"><b>Parked.</b> Solid, waiting for a client with many dated photos of one job.</p>
+    </a>
+    <a class="card" href="depth-photo/">
+      <img src="covers/depth-photo.webp" width="960" height="600" alt="City towers with the name Monolith on the skyline" loading="lazy">
+      <h2>Living concrete</h2>
+      <p>One photo with depth: the near tower rises and covers the name.</p>
+      <p class="weight">Material model. Raw WebGL, 8 KB.</p>
+      <p class="verdict"><b>Rejected as built.</b> A trick on a photo that says nothing about the firm.</p>
+    </a>
+    <a class="card" href="glass-mark/">
+      <img src="covers/glass-mark.webp" width="960" height="600" alt="A mark of three towers in glass on a dark backdrop" loading="lazy">
+      <h2>The glass mark</h2>
+      <p>The mark in glass that bends the light and the words behind it.</p>
+      <p class="weight">Material model. three.js, 149 KB.</p>
+      <p class="verdict"><b>Rejected.</b> An effect with no meaning for a building firm.</p>
+    </a>
+    <a class="card" href="floor-plan/">
+      <img src="covers/floor-plan.webp" width="960" height="600" alt="A house plan lifted into three dimensions" loading="lazy">
+      <h2>From plan to building</h2>
+      <p>The plan draws itself and then raises its walls.</p>
+      <p class="weight">Plan model. SVG and CSS 3D, 6 KB.</p>
+      <p class="verdict"><b>Approved.</b> One fix owed: true side faces on diagonal walls.</p>
+    </a>
+    <a class="card" href="city-map/">
+      <img src="covers/city-map.webp" width="960" height="600" alt="A neighbourhood in 3D with one blue tower" loading="lazy">
+      <h2>The neighbourhood in 3D</h2>
+      <p>The real neighbourhood from OpenStreetMap and a camera that comes down to the lot.</p>
+      <p class="weight">Map model. three.js, 142 KB plus about 60 KB of data.</p>
+      <p class="verdict"><b>Approved.</b> A real place and the client's own lot.</p>
+    </a>
+  </main>
+  <section class="method" data-stage="chapter">
+    <h2>How a concept is made</h2>
+    <ol>
+      <li><b>1</b><span>The client's world<em>Their name, their material, their process, their street. The concept comes from there.</em></span></li>
+      <li><b>2</b><span>References you actually look at<em>New sites from the galleries, studied frame by frame, never copied.</em></span></li>
+      <li><b>3</b><span>One strong moment<em>The rest of the page stays calm and reads fast.</em></span></li>
+    </ol>
+  </section>
+  <footer class="foot">
+    <p>The firms are made up; the techniques are the ones we use on paid sites. Every scene loads after the page, stops
+      off screen, and stays still with reduced motion or without a graphics card. The verdicts are our own review of
+      the lab. How each one works: docs/20-scene-recipes.md in this repository.</p>
+    <p>Site photos: Jamain, Wall-Ties and Forms, WTF Formwork and FF MM, CC BY-SA via Wikimedia Commons (photos/README.md).
+      Map data: © OpenStreetMap contributors.</p>
+  </footer>
+</div>
+<script type="module" src="stage/main.min.js"></script>
+</body>
+</html>

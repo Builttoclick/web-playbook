@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datum Architects | From plan to building</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Plan model: the floor plan draws itself, tilts into 3D and raises its walls. SVG and CSS 3D, no library.">
+<!-- Sample only: in production, self-host the fonts (docs/07-performance.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;800&display=swap">
+<link rel="stylesheet" href="../kit/base.css">
+<style>
+  :root { --bg: #f3f5f6; --ink: #23272b; --soft: #5b636a; --dim: #c8321e; --fill: #e0e6e3; --side: #7d868d;
+    --text: 'Chivo', system-ui, sans-serif; --length: 6.4; --back-bg: rgba(35, 39, 43, .82);
+    --d1: 1; --d2: 1; --d3: 1; --d4: 1; --l: 1; --t: 0; --e: 0; --f: 1; }
+  html.live .scene__stage { --d1: 0; --d2: 0; --d3: 0; --d4: 0; --l: 0; --f: 0; }
+  .brand { position: absolute; z-index: 3; top: 20px; right: clamp(16px, 4vw, 48px); font: 800 1rem/1 var(--text); letter-spacing: .02em; }
+
+  .plan { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1900px; padding: 64px 4vw 4vh 34vw; }
+  @media (max-aspect-ratio: 1/1) { .plan { padding: 72px 4vw calc(var(--screen) * .34); } }
+  .plan__3d { position: relative; width: min(100%, 1000px, calc(var(--screen) * 1.18)); aspect-ratio: 10 / 7; transform-style: preserve-3d;
+    transform: rotateX(calc(var(--t) * 56deg)) rotateZ(calc(var(--t) * -38deg)) scale(calc(1 - var(--t) * .08)); }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* Selectors cannot reach inside a <use> clone, but custom properties inherit into it: each layer sets --wall. */
+  .walls { stroke: var(--wall, #23272b); }
+  .walls path { fill: none; stroke-linecap: square; stroke-dasharray: 1; }
+  .w-ext { stroke-width: 12; stroke-dashoffset: calc(1 - var(--d1)); }
+  .w-int { stroke-width: 7; stroke-dashoffset: calc(1 - var(--d2)); }
+  .base { --wall: var(--ink); }
+  .layer.high { opacity: min(1, calc(var(--e) * 14)); transform: translateZ(calc(var(--i) * var(--e) * 5px)); }
+  .layer.high { --wall: var(--side); }
+  .layer.top { --wall: var(--ink); }
+  .thin { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--d3)); }
+  .dim { fill: none; stroke: var(--dim); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--d4)); }
+  .dim-txt { fill: var(--dim); font: 500 15px var(--text); opacity: var(--d4); }
+  .labels { opacity: var(--l); }
+  .labels text { fill: var(--ink); font: 800 20px var(--text); text-anchor: middle; }
+  .labels .m2 { font-weight: 400; font-size: 16px; fill: var(--soft); }
+  .fills rect { fill: var(--fill); opacity: var(--f); }
+  .fills .porch { fill: none; stroke: var(--soft); stroke-width: 1.4; stroke-dasharray: 8 7; opacity: var(--l); }
+
+  .scene__texts { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+  .scene__texts .beat { position: absolute; left: clamp(16px, 5vw, 64px); bottom: clamp(24px, 9vh, 96px); max-width: 26rem; }
+  @media (max-aspect-ratio: 1/1) { .scene__texts .beat { right: 16px; bottom: 28px; } }
+  .scene__texts h1 { font: 800 clamp(2.9rem, 6.4vw, 6rem)/.92 var(--text); letter-spacing: -.04em; }
+  .scene__texts h2 { font: 800 clamp(1.9rem, 3.4vw, 2.9rem)/.98 var(--text); letter-spacing: -.03em; }
+  .scene__texts p { margin-top: 12px; color: var(--soft); max-width: 36ch; }
+  .button { display: inline-block; margin-top: 22px; padding: 15px 20px; background: var(--ink); color: #fff; text-decoration: none;
+    font-weight: 500; border-radius: 2px; pointer-events: auto; }
+  .closing { padding: 64px clamp(16px, 5vw, 64px) 40px; border-top: 1px solid #dde2e5; }
+  html.still .plan { position: relative; padding: 24px 4vw; }
+  html.still .scene__texts { position: relative; display: grid; gap: 36px; padding: 32px clamp(16px, 5vw, 64px) 56px; }
+  html.still .scene__texts .beat { position: static; }
+  html.still .layer.high { display: none; }
+  /* the thumbnail on the index page grows into this stage (cross-document view transition) */
+  .scene__stage { view-transition-name: scene-floor-plan; }
+</style>
+</head>
+<body>
+<a class="back" href="../">Scenes</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="walls" viewBox="0 0 1000 700">
+      <g class="walls">
+        <path class="w-ext" pathLength="1" d="M60 60H160M280 60H480M540 60H740M860 60H940"/>
+        <path class="w-ext" pathLength="1" d="M940 60V160M940 300V420"/>
+        <path class="w-ext" pathLength="1" d="M940 420H820M760 420H640"/>
+        <path class="w-ext" pathLength="1" d="M640 420V480M640 580V640"/>
+        <path class="w-ext" pathLength="1" d="M640 640H480M420 640H300M140 640H60"/>
+        <path class="w-ext" pathLength="1" d="M60 640V560M60 440V260M60 140V60"/>
+        <path class="w-int" pathLength="1" d="M380 60V260M380 310V370M380 420V640"/>
+        <path class="w-int" pathLength="1" d="M60 340H380"/>
+        <path class="w-int" pathLength="1" d="M660 60V260"/>
+        <path class="w-int" pathLength="1" d="M380 420H400M450 420H560M610 420H640"/>
+        <path class="w-int" pathLength="1" d="M520 420V640"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <section class="scene" aria-label="From plan to building, Datum Architects">
+    <div class="scene__stage">
+      <div class="brand">Datum</div>
+      <div class="plan" aria-hidden="true">
+        <div class="plan__3d">
+          <svg class="layer base" viewBox="0 0 1000 700">
+            <g class="fills">
+              <rect x="66" y="66" width="308" height="268"/><rect x="66" y="346" width="308" height="288"/>
+              <rect x="386" y="66" width="268" height="348"/><rect x="666" y="66" width="268" height="348"/>
+              <rect x="386" y="426" width="128" height="208"/><rect x="526" y="426" width="108" height="208"/>
+              <rect class="porch" x="646" y="426" width="294" height="214"/>
+            </g>
+            <use href="#walls"/>
+            <path class="thin" pathLength="1" d="M160 56H280M160 64H280M740 56H860M740 64H860M944 160V300M936 160V300M636 480V580M644 480V580M140 636H300M140 644H300M420 636H480M420 644H480M56 140V260M64 140V260M56 440V560M64 440V560"/>
+            <path class="thin" pathLength="1" d="M480 60V120A60 60 0 0 0 540 60M380 260H330A50 50 0 0 0 380 310M380 420H330A50 50 0 0 1 380 370M400 420V470A50 50 0 0 0 450 420M610 420V470A50 50 0 0 1 560 420M760 420V480A60 60 0 0 0 820 420"/>
+            <path class="dim" pathLength="1" d="M60 24H940M60 16V32M940 16V32M24 60V640M16 60H32M16 640H32"/>
+            <text class="dim-txt" x="500" y="16" text-anchor="middle">17.60 m</text>
+            <text class="dim-txt" x="12" y="350" text-anchor="middle" transform="rotate(-90 12 350)">11.60 m</text>
+            <g class="labels">
+              <text x="220" y="196">Bedroom</text><text class="m2" x="220" y="220">35.8 m²</text>
+              <text x="220" y="486">Bedroom</text><text class="m2" x="220" y="510">38.4 m²</text>
+              <text x="520" y="236">Living</text><text class="m2" x="520" y="260">40.3 m²</text>
+              <text x="800" y="236">Kitchen</text><text class="m2" x="800" y="260">40.3 m²</text>
+              <text x="450" y="556">Bath</text><text class="m2" x="450" y="580">12.3 m²</text>
+              <text x="580" y="556">Study</text><text class="m2" x="580" y="580">10.6 m²</text>
+              <text x="792" y="540">Porch</text>
+            </g>
+          </svg>
+          <svg class="layer high" style="--i:1" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:2" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:3" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:4" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:5" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:6" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:7" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:8" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:9" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:10" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:11" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:12" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high" style="--i:13" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+          <svg class="layer high top" style="--i:14" viewBox="0 0 1000 700"><use href="#walls"/></svg>
+        </div>
+      </div>
+      <div class="scene__texts">
+        <div class="beat" data-from="0" data-to="0.12">
+          <h1>From plan to building</h1>
+          <p>Architecture and construction. Scroll and watch one of our houses go from paper to walls.</p>
+        </div>
+        <div class="beat" data-from="0.12" data-to="0.45">
+          <h2>First, the plan</h2>
+          <p>Every wall has its dimension before it exists. The plan you sign is the plan we build.</p>
+        </div>
+        <div class="beat" data-from="0.45" data-to="0.76">
+          <h2>Then, the walls</h2>
+          <p>They rise to the plan's measurements, with no improvised changes on site.</p>
+        </div>
+        <div class="beat" data-from="0.76" data-to="1.01">
+          <h2>A single-storey house</h2>
+          <p>178 m² on one floor: two bedrooms, a study, an open kitchen and a porch.</p>
+          <a class="button" href="#contact">Ask for your plan</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="closing" id="contact">
+    <p class="lab-note">Datum is a made-up company that shows the Plan model: an SVG floor plan that draws itself with scroll,
+      tilts with CSS 3D and raises its walls by stacking the same layer fourteen times. No WebGL, no library. For a client,
+      trace their real plan.</p>
+  </section>
+</main>
+<script type="module" src="main.min.js"></script>
+</body>
+</html>

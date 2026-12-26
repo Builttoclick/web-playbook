@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Altura Builders | Building rises</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Object model: a building that assembles floor by floor with scroll, in procedural three.js.">
+<!-- Sample only: in production, self-host the fonts (docs/07-performance.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Schibsted+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="../kit/base.css">
+<style>
+  :root {
+    --bg: #aebccb; --ink: #0f1720; --panel: #0f1720; --panel-ink: #eef2f6; --accent: #e0a32e;
+    --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif; --text: 'Schibsted Grotesk', system-ui, sans-serif;
+    --length: 6.2;   /* screens of scroll */
+  }
+  .brand { position: absolute; z-index: 3; top: 18px; right: clamp(16px, 4vw, 48px); font: 800 1.35rem/1 var(--display);
+    letter-spacing: .06em; text-transform: uppercase; transition: color .6s; }
+  .night .brand { color: #eef2f6; }
+  .cover { position: absolute; z-index: 2; inset: 0; display: grid; align-content: end;
+    padding: clamp(20px, 5vw, 64px); padding-bottom: clamp(32px, 9vh, 96px); }
+  .cover h1 { font: 800 clamp(3.1rem, 10.5vw, 9rem)/.86 var(--display); text-transform: uppercase; max-width: 11ch; }
+  .cover p { margin-top: 18px; max-width: 40ch; font-size: clamp(1rem, 1.6vw, 1.2rem); }
+  .scene__texts { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+  .scene__texts .beat { position: absolute; left: clamp(16px, 5vw, 64px); bottom: clamp(20px, 8vh, 80px);
+    width: min(420px, calc(100% - 32px)); padding: 22px 24px; background: var(--panel); color: var(--panel-ink);
+    border-radius: 4px; }
+  .beat h2 { font: 800 clamp(1.8rem, 3.2vw, 2.6rem)/.95 var(--display); text-transform: uppercase; color: var(--accent); }
+  .beat p { margin-top: 10px; font-size: 1rem; }
+  .scene__texts .cover-beat { position: absolute; inset: 0; width: auto; padding: 0; background: none; border-radius: 0; color: var(--ink); }
+  .closing { background: #141c28; color: #eef2f6; padding: clamp(64px, 12vh, 140px) clamp(20px, 5vw, 64px) 40px; }
+  .closing h2 { font: 800 clamp(2.6rem, 7vw, 5.5rem)/.9 var(--display); text-transform: uppercase; max-width: 12ch; }
+  .closing p { margin-top: 16px; max-width: 46ch; }
+  .button { display: inline-block; margin-top: 28px; padding: 16px 22px; background: var(--accent); color: #141c28;
+    font-weight: 600; text-decoration: none; border-radius: 4px; }
+  .closing .lab-note { margin-top: 72px; }
+  /* the still version: the last frame of the scene (render it with qa/frames.mjs --clean --p 1) */
+  html.still .scene__stage { min-height: var(--screen); background: linear-gradient(rgba(20, 28, 40, .15), rgba(20, 28, 40, .72) 70%), #141c28 url(final.webp) center / cover no-repeat; }
+  html.still .brand { color: #eef2f6; }
+  html.still .cover { position: relative; min-height: var(--screen); color: #eef2f6; }
+  html.still .scene__texts { position: static; display: grid; gap: 12px; padding: 0 clamp(16px, 5vw, 64px) 48px; }
+  html.still .scene__texts .beat { position: static; width: min(520px, 100%); }
+  @media (max-width: 640px) {
+    .scene__texts .beat { bottom: 18px; padding: 18px 20px; }
+  }
+  /* the thumbnail on the index page grows into this stage (cross-document view transition) */
+  .scene__stage { view-transition-name: scene-building-rises; }
+</style>
+</head>
+<body>
+<a class="back" href="../">Scenes</a>
+<main>
+  <section class="scene" aria-label="How an Altura building goes up">
+    <div class="scene__stage">
+      <canvas class="scene__canvas" aria-hidden="true"></canvas>
+      <div class="brand">Altura</div>
+      <div class="scene__texts">
+        <div class="beat cover-beat" data-from="0" data-to="0.06">
+          <div class="cover">
+            <h1>From bare lot to keys</h1>
+            <p>A building company. Scroll slowly and watch one of our buildings go up.</p>
+          </div>
+        </div>
+        <div class="beat" data-from="0.06" data-to="0.17">
+          <h2>The lot</h2>
+          <p>Before the first column comes the setting-out: every axis marked on the ground and measured twice.</p>
+        </div>
+        <div class="beat" data-from="0.17" data-to="0.52">
+          <h2>The structure</h2>
+          <p>Reinforced concrete columns and slabs, floor by floor, with the schedule open to the owner.</p>
+        </div>
+        <div class="beat" data-from="0.52" data-to="0.74">
+          <h2>The facade</h2>
+          <p>Glass and frames go in once the structure has settled.</p>
+        </div>
+        <div class="beat" data-from="0.74" data-to="0.88">
+          <h2>Handover</h2>
+          <p>The crane leaves and the building stays. The keys come with the final drawings and a written warranty.</p>
+        </div>
+        <div class="beat" data-from="0.88" data-to="1.01">
+          <h2>The first night</h2>
+          <p>The lights coming on belong to the people who already live there.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="closing" id="contact">
+    <h2>Got the lot?</h2>
+    <p>Tell us where it is and what you want to build. We answer with a first number and the build schedule.</p>
+    <a class="button" href="#contact">Message us</a>
+    <p class="lab-note">Altura is a made-up company that shows the Object model: the building is three.js code, with no
+      downloaded 3D model. It assembles with scroll, stops off-screen, and with reduced motion it stays a still image.</p>
+  </section>
+</main>
+<script type="module" src="main.min.js"></script>
+</body>
+</html>

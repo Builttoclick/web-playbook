@@ -1,0 +1,50 @@
+/* kit/base.css: what every scene page shares. Each page sets its own tokens in :root. */
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text, system-ui, sans-serif);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, canvas, svg, video { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: inherit; }
+p { margin: 0; }
+
+/* The sticky stage: a tall section, a screen-high stage that stays put while the section scrolls past. */
+.scene { position: relative; height: calc(var(--screen) * var(--length, 5)); overflow-x: clip; }
+:root { --screen: 100vh; --screen: 100svh; }
+/* a crawler opens the page in a window thousands of pixels tall: heights tied to the window stop at 900 px */
+@media (min-height: 2600px) { :root { --screen: 900px; } }
+.scene__stage { position: sticky; top: 0; height: var(--screen); overflow: hidden; }
+.scene__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+  transition: opacity .9s cubic-bezier(.23, 1, .32, 1); }
+.scene__canvas.ready { opacity: 1; }
+
+/* Text beats over the stage: one at a time, in place. */
+.beat { opacity: 0; transform: translateY(18px); pointer-events: none;
+  transition: opacity .5s cubic-bezier(.23, 1, .32, 1), transform .5s cubic-bezier(.23, 1, .32, 1); }
+.beat.on { opacity: 1; transform: none; pointer-events: auto; }
+
+/* The still version (reduced motion, no WebGL): the section is a normal block and every beat is visible. */
+html.still .scene { height: auto; }
+html.still .scene__stage { position: relative; height: auto; overflow: visible; }
+html.still .beat { opacity: 1; transform: none; position: static; }
+
+.back { position: fixed; z-index: 20; top: 14px; left: 14px; padding: 8px 12px; font: 600 .8125rem/1 var(--text, system-ui);
+  text-decoration: none; color: var(--back-ink, #fff); background: var(--back-bg, rgba(10, 14, 20, .55));
+  border-radius: 6px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* ?clean: only the canvas, for the still poster frame (qa/frames.mjs --clean). */
+html.clean .scene__texts, html.clean .back, html.clean .brand { visibility: hidden; }
+.lab-note { font-size: .875rem; opacity: .75; max-width: 60ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

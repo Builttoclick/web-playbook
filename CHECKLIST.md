@@ -4,7 +4,8 @@ Copy this file into the client's folder on day 1 and keep it current until the d
 the definition of done.** Not a feeling, not "it looks good", not the last deploy succeeding. Every line exists because
 it was missed at least once on a site we delivered. The reasoning behind each line is in [`docs/`](docs/).
 
-113 items in eleven stages, plus a twelfth block for sites with premium effects.
+113 items in eleven stages, plus two blocks for special sites: 12 items for premium effects (FX) and 17 for 3D, scroll
+scenes and scrubbed video (X).
 
 ---
 
@@ -204,6 +205,32 @@ in the automated audit; each item is checked with the probes described there.
 - [ ] **FX10** · [QUALITY] Scroll-linked effects: identical matrices on the CSS path and the JavaScript path at 0, 25, 50, 75 and 100%.
 - [ ] **FX11** · [SPEED] The Lighthouse gate (L10) still passes with every effect live.
 - [ ] **FX12** · [QUALITY] Looked at on a real iPhone in Safari (the glass fallback, WebGL2 on iOS 15+, Low Power Mode at 30 fps).
+
+---
+
+## X. Sites with 3D, scroll scenes or scrubbed video (since December 2026)
+
+For pages with a signature moment from [docs/17](docs/17-concept-and-creative-direction.md) to
+[docs/20](docs/20-scene-recipes.md). The scripts named here are in [`code/scenes/qa/`](code/scenes/qa/); the kit that
+passes most of these items by default is [`code/scenes/kit/`](code/scenes/kit/). Runs on top of the FX block.
+
+- [ ] **X1** [QUALITY] **GATE** The concept card exists and the 3D tells what the business does (a process, a place or an object of theirs). Cover test passed: with the logo hidden, the scene could not belong to a different business ([docs/20](docs/20-scene-recipes.md) section 2). `look`
+- [ ] **X2** [SEO] **GATE** Google gate passes on every page with a canvas: a no-GPU window 412 px wide stretched to about 12,000 px tall; the canvas stays under two screens, the page does not grow with the window, 20 fps or more (`google-gate.mjs`). Before any indexing request.
+- [ ] **X3** [SPEED] WebGL starts only on a real graphics card: `failIfMajorPerformanceCaveat` plus a renderer name that is not a software one (SwiftShader, llvmpipe). Everyone else gets the still version.
+- [ ] **X4** [QUALITY] The still version is a real image of the finished scene with every text beat readable over it, shown with reduced motion, without a usable GPU and without JavaScript. Nobody sees a blank box. `look`
+- [ ] **X5** [SPEED] Screen height capped for sticky stages, canvases and pin lengths (900 px once the window is 2,600 px or taller). No stage or pin sized in `vh` or `svh` that grows with the window.
+- [ ] **X6** [QUALITY] No pinned scroll trip on phones: pins only at `(min-width: 760px) and (pointer: fine)`. On a phone the story becomes steps, a number or a slider.
+- [ ] **X7** [QUALITY] On a 390 x 844 phone the scene is the page: at least 58% of the screen, one thin status row, no boxes over it. `look`
+- [ ] **X8** [SPEED] One WebGL canvas per page. Several 3D moments are stations on it, never a second context.
+- [ ] **X9** [SPEED] Pixel ratio capped (2 on desktop, 1.5 on touch by default), and fine lines checked on a 3x phone (`frames.mjs --dsf 3`).
+- [ ] **X10** [SPEED] The page paints first: the poster is in the HTML, the scene boots after `load` and only when its section is near; it stops off-screen and in a hidden tab.
+- [ ] **X11** [SPEED] A real scroll measured with a real GPU at 1440 and 390: 60 fps and zero frames over 50 ms (`frames.mjs --walk`).
+- [ ] **X12** [QUALITY] A frame scrub is measured per refresh on a slow, even scroll: biggest jump about 2 mean grey levels, refreshes where nothing moved under 10% ([docs/19](docs/19-scroll-and-video-websites.md) section 5). A `<video>` is never scrubbed through `currentTime`.
+- [ ] **X13** [SPEED] Video: a poster first, loaded after `load`, muted and inline, paused off-screen; a stepped video has a forced keyframe on every cut ([docs/19](docs/19-scroll-and-video-websites.md) sections 6 and 7).
+- [ ] **X14** [SEO] Every beat, label and street name is HTML (none baked into a texture) and every one is visible in the still version.
+- [ ] **X15** [SPEED] The engine, the models and the fonts are bundled and served from our own domain, never from a CDN.
+- [ ] **X16** [QUALITY] Reduced motion turns off the smooth scroll, the scrub and the camera, and shows the still version.
+- [ ] **X17** [QUALITY] The last beat is unanimous: by the end, everything that moves points to the client's business. `look`
 
 ---
 

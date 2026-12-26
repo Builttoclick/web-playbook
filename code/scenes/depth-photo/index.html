@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monolith Structures | Living concrete</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Material model: one real photo with depth; the title sits behind the towers. WebGL with no library.">
+<!-- Sample only: in production, self-host the fonts (docs/07-performance.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="preload" as="image" href="../photos/city-towers-1280.webp">
+<link rel="stylesheet" href="../kit/base.css">
+<style>
+  :root { --bg: #101214; --ink: #f1f2f0; --text: 'Archivo', system-ui, sans-serif; --length: 3.2; --shadow: #121416; }
+  .scene__stage { background: #d9e2e8; }
+  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  @media (max-aspect-ratio: 4/5) { .photo { object-position: 24% 50%; } }
+  .scene__canvas { z-index: 1; }
+  /* The name sits on the skyline, its base just behind the top of the near tower: the tower clips it from below. */
+  .title { position: absolute; z-index: 2; left: 3.5vw; top: 17.5%; color: var(--shadow);
+    font: 800 clamp(3.2rem, 10.6vw, 11rem)/.8 var(--text); font-stretch: 100%; letter-spacing: -.025em; text-transform: uppercase;
+    opacity: var(--title, 1); }
+  @media (max-aspect-ratio: 4/5) { .title { left: 4vw; top: 21%; font-size: 16.4vw; } }
+  .scene__canvas.front { z-index: 3; }
+  .scene__texts { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
+  .scene__texts .beat { position: absolute; left: clamp(16px, 5vw, 64px); right: clamp(16px, 5vw, 64px); bottom: clamp(24px, 7vh, 72px);
+    max-width: 520px; padding: 20px 22px; background: rgba(16, 18, 20, .9); color: var(--ink); border-radius: 2px; }
+  .beat h2 { font: 800 clamp(1.6rem, 3vw, 2.4rem)/1 var(--text); font-stretch: 112%; text-transform: uppercase; }
+  .beat p { margin-top: 8px; color: #c9cdd0; }
+  .closing { padding: clamp(64px, 12vh, 140px) clamp(16px, 5vw, 64px) 40px; }
+  .closing h2 { font: 800 clamp(2.4rem, 7vw, 5.4rem)/.92 var(--text); font-stretch: 118%; text-transform: uppercase; max-width: 13ch; }
+  .closing p { margin-top: 14px; max-width: 46ch; color: #c9cdd0; }
+  .button { display: inline-block; margin-top: 26px; padding: 16px 22px; background: var(--ink); color: #101214;
+    text-decoration: none; font-weight: 700; border-radius: 2px; }
+  .closing .lab-note { margin-top: 64px; }
+  /* still: the photo itself is the poster. A class, never :first-child (a script or an injected node shifts it). */
+  html.still .scene__stage { height: var(--screen); }
+  html.still .scene__texts { position: absolute; }
+  html.still .scene__texts .beat { position: absolute; }
+  html.still .scene__texts .beat:not(.lead) { display: none; }
+  /* the thumbnail on the index page grows into this stage (cross-document view transition) */
+  .scene__stage { view-transition-name: scene-depth-photo; }
+</style>
+</head>
+<body>
+<a class="back" href="../">Scenes</a>
+<main>
+  <section class="scene" aria-label="Monolith, concrete structures">
+    <!-- the photo and its depth map are not in the repo (CC BY-SA): node ../photos/fetch.mjs, then depth.mjs -->
+    <div class="scene__stage" data-depth="../photos/city-towers-depth.webp">
+      <img class="photo" src="../photos/city-towers-1280.webp" width="1280" height="853" alt="Two concrete towers in a city centre" fetchpriority="high">
+      <canvas class="scene__canvas" aria-hidden="true"></canvas>
+      <h1 class="title">Monolith</h1>
+      <canvas class="scene__canvas front" aria-hidden="true"></canvas>
+      <div class="scene__texts">
+        <div class="beat lead" data-from="0" data-to="0.5">
+          <h2>Concrete structures</h2>
+          <p>Structures for high-rise buildings, from the foundations to the last slab.</p>
+        </div>
+        <div class="beat" data-from="0.5" data-to="1.01">
+          <h2>Exposed concrete</h2>
+          <p>The team that calculates the structure is on site the day the concrete is poured.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="closing" id="contact">
+    <h2>Does your building need a structure?</h2>
+    <p>Send us the preliminary design and we answer with a first sizing and a schedule.</p>
+    <a class="button" href="#contact">Talk to an engineer</a>
+    <p class="lab-note">Monolith is a made-up company that shows the Material model: one real photo, its depth map made on a
+      laptop with Depth Anything V2 Small (Apache-2.0, free) and WebGL with no library. The title sits behind the towers
+      because the front layer only draws what is near. Photo: "Efificios en Asunción Paraguay" by FF MM, CC BY-SA 4.0,
+      via Wikimedia Commons.</p>
+  </section>
+</main>
+<script type="module" src="main.min.js"></script>
+</body>
+</html>
